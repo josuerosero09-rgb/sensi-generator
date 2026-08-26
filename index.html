@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensi Pro FF</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; margin: 0; padding: 0; }
+    body { background: #070a13; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; width: 100%; max-width: 400px; text-align: center; }
+    h2 { color: #38bdf8; margin-bottom: 15px; }
+    label { font-size: 14px; color: #94a3b8; display: block; margin-top: 10px; text-align: left; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 15px; text-align: center; }
+    button { background: #2563eb; font-weight: bold; margin-top: 15px; cursor: pointer; border: none; }
+    button:active { background: #1d4ed8; }
+    .resultados { margin-top: 20px; background: #070a13; border: 1px solid #334155; border-radius: 8px; padding: 15px; font-size: 14px; line-height: 1.8; text-align: left; }
+    .destacado { color: #4ade80; font-weight: bold; }
+    .error { color: #ef4444; font-size: 13px; margin-top: 8px; display: none; }
+    #panelGenerador { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- PANTALLA DE ACCESO POR KEY -->
+<div class="card" id="pantallaLogin">
+  <h2>🔒 ACCESO AL GENERADOR</h2>
+  <label style="text-align:center;">Ingresa la Key / Contraseña:</label>
+  <input type="password" id="inputKey" placeholder="Escribe la Key aquí">
+  <p class="error" id="msgError">⚠️ Key incorrecta. Inténtalo de nuevo.</p>
+  <button onclick="validarKey()">⚡ ENTRAR</button>
+</div>
+
+<!-- PANTALLA PRINCIPAL DEL GENERADOR -->
+<div class="card" id="panelGenerador">
+  <h2>⚡ SENSI PRO GENERATOR</h2>
+
+  <label>Marca de celular:</label>
+  <select id="marca" onchange="cargarModelos()">
+    <option value="Xiaomi">Xiaomi / POCO / Redmi</option>
+    <option value="Samsung">Samsung Galaxy</option>
+    <option value="Motorola">Motorola Moto</option>
+    <option value="Apple">Apple (iPhone)</option>
+    <option value="Huawei">Huawei / Honor</option>
+    <option value="Realme">Realme / Infinix / ZTE</option>
+  </select>
+
+  <label>Modelo de celular:</label>
+  <select id="modelo"></select>
+
+  <label>Tipo de sensibilidad:</label>
+  <select id="nivel">
+    <option value="alta">Sensibilidad Alta</option>
+    <option value="media">Sensibilidad Media</option>
+    <option value="baja">Sensibilidad Baja</option>
+  </select>
+
+  <button onclick="generarSensibilidad()">GENERAR NUEVA SENSI</button>
+
+  <div class="resultados" id="salida">
+    Selecciona tu marca, modelo y presiona el botón.
+  </div>
+</div>
+
+<script>
+  const KEY_CORRECTA = "luishack";
+
+  const modelosPorMarca = {
+    Xiaomi: ["Redmi Note 11 Pro", "Redmi Note 11", "Redmi Note 12 / 12 Pro", "Redmi Note 13 / 13 Pro", "POCO X3 Pro / GT", "POCO X5 / X6 Pro"],
+    Samsung: ["Galaxy A12 / A13 / A14", "Galaxy A23 / A24 / A25", "Galaxy A34 / A35", "Galaxy A54 / A55", "Galaxy S21 / S22 / S23 / S24"],
+    Motorola: ["Moto G8 / G9", "Moto G30 / G52 / G60", "Moto G84", "Motorola Edge 30 / 40 / 50"],
+    Apple: ["iPhone 11 / 11 Pro", "iPhone 12 / 12 Pro", "iPhone 13 / 13 Pro", "iPhone 14 / 15 / 16 Pro"],
+    Huawei: ["Huawei Y9 Prime", "Huawei P30 / P40 Lite", "Honor X8 / X9", "Honor 70 / 90"],
+    Realme: ["Realme C35 / C55", "Realme 9 / 10 / 11", "Infinix Hot 12 / 30", "Infinix Note 30 Pro", "ZTE Blade V40"]
+  };
+
+  function cargarModelos() {
+    const marca = document.getElementById('marca').value;
+    const selectModelo = document.getElementById('modelo');
+    selectModelo.innerHTML = '';
+    modelosPorMarca[marca].forEach(mod => {
+      const option = document.createElement('option');
+      option.value = mod;
+      option.textContent = mod;
+      selectModelo.appendChild(option);
+    });
+  }
+
+  window.onload = cargarModelos;
+
+  function validarKey() {
+    const keyIngresada = document.getElementById('inputKey').value.trim().toLowerCase();
+    const msgError = document.getElementById('msgError');
+
+    if (keyIngresada === KEY_CORRECTA.toLowerCase()) {
+      document.getElementById('pantallaLogin').style.display = 'none';
+      document.getElementById('panelGenerador').style.display = 'block';
+    } else {
+      msgError.style.display = 'block';
+    }
+  }
+
+  function aleatorio(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generarSensibilidad() {
+    const marca = document.getElementById('marca').value;
+    const modelo = document.getElementById('modelo').value;
+    const nivel = document.getElementById('nivel').value;
+    
+    let min = 90, max = 150, dpiMin = 450, dpiMax = 580;
+    if (nivel === 'alta') { min = 150; max = 200; dpiMin = 580; dpiMax = 800; }
+    else if (nivel === 'baja') { min = 50; max = 100; dpiMin = 360; dpiMax = 450; }
+
+    const dpiTexto = (marca === "Apple") ? "No requiere (iOS)" : `${aleatorio(dpiMin, dpiMax)}`;
+
+    document.getElementById('salida').innerHTML = `
+      <p class="destacado">✨ CONFIGURACIÓN PARA:</p>
+      <b>Marca/Modelo:</b> ${marca} - ${modelo}<br><hr style="border-color:#334155; margin:8px 0;">
+      <b>General:</b> ${aleatorio(min, max)}<br>
+      <b>Punto Rojo:</b> ${aleatorio(min, max)}<br>
+      <b>Mira 2x:</b> ${aleatorio(min, max)}<br>
+      <b>Mira 4x:</b> ${aleatorio(min, max)}<br>
+      <b>Francotirador:</b> ${aleatorio(35, 95)}<br>
+      <b>Cámara Libre:</b> ${aleatorio(60, 120)}<br><br>
+      <b>Tamaño de Botón:</b> <span class="destacado">${aleatorio(42, 58)}%</span><br>
+      <b>DPI Recomendado:</b> <span class="destacado">${dpiTexto}</span>
+    `;
+  }
+</script>
+
+</body>
+</html>
